@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ramadan Remainder Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --accent: #7c3aed; 
+      --muted: rgba(255,255,255,0.85);
+      --glass: rgba(255,255,255,0.08);
+      --glass-2: rgba(255,255,255,0.06);
+      --shadow: 0 8px 24px rgba(2,6,23,0.45);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:var(--muted);}
+    body{
+      background: url('1.jpg') center/auto 100% no-repeat fixed, #000;
+      display:flex;align-items:center;justify-content:center;padding:32px;
+    }
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(2,6,23,0.25) 0%, rgba(2,6,23,0.45) 100%);pointer-events:none}
+
+    .card{
+      width:min(980px,96vw);
+      background:rgba(255,255,255,0.12);
+      border-radius:18px;padding:28px;backdrop-filter: blur(8px);
+      box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 360px;gap:20px;position:relative;z-index:2;align-items:center;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:12px;background:#ffffffaa; backdrop-filter:blur(6px); color:#000; font-weight:700; font-size:22px;display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:20px}
+    h1{margin:0;font-size:20px;color:white}
+    p.lead{margin:6px 0 0;color:rgba(255,255,255,0.75);font-size:13px}
+
+    .left{padding-right:6px}
+    .countdown{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .unit{flex:1 1 120px;background:linear-gradient(180deg,var(--glass),var(--glass-2));padding:16px;border-radius:12px;text-align:center}
+    .value{font-size:28px;font-weight:700;color:white}
+    .label{font-size:12px;color:rgba(255,255,255,0.7);margin-top:6px}
+
+    .controls{margin-top:18px;display:flex;gap:12px;align-items:center}
+    input[type=date]{background:transparent;border:1px solid rgba(255,255,255,0.12);padding:10px 12px;border-radius:10px;color:var(--muted);outline:none}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--accent);color:white}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.08);color:var(--muted)}
+
+    .right{padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px}
+    .summary{font-size:14px;margin-bottom:12px}
+    .progress-wrap{background:rgba(255,255,255,0.04);padding:12px;border-radius:10px}
+    .progress{height:12px;background:rgba(255,255,255,0.06);border-radius:8px;overflow:hidden}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#2dd4bf)}
+
+    .notes{margin-top:12px;font-size:13px;color:rgba(255,255,255,0.75)}
+
+    footer{grid-column:1/-1;margin-top:14px;font-size:12px;color:rgba(255,255,255,0.6);text-align:center}
+    @media(max-width:880px){
+      .card{grid-template-columns:1fr;}
+      .right{order:3}
+    }
+    .small{font-size:12px;color:rgba(255,255,255,0.7)}
+  </style>
+</head>
+<body>
+  <div class="overlay" aria-hidden="true"></div>
+
+  <main class="card" role="main" aria-labelledby="title">
+    <div class="left">
+      <div class="brand">
+        <div class="logo">R</div>
+        <div>
+          <h1 id="title">Ramadan Remainder Calculator</h1>
+          <p class="lead">Countdown to the start of Ramadan — shows months, weeks, days &amp; time left.</p>
+        </div>
+      </div>
+
+      <div class="countdown" aria-live="polite" aria-atomic="true" id="countdown">
+        <div class="unit">
+          <div class="value" id="months">0</div>
+          <div class="label">Months</div>
+        </div>
+        <div class="unit">
+          <div class="value" id="weeks">0</div>
+          <div class="label">Weeks</div>
+        </div>
+        <div class="unit">
+          <div class="value" id="days">0</div>
+          <div class="label">Days</div>
+        </div>
+        <div class="unit">
+          <div class="value" id="hours">00</div>
+          <div class="label">Hours</div>
+        </div>
+        <div class="unit">
+          <div class="value" id="minutes">00</div>
+          <div class="label">Minutes</div>
+        </div>
+        <div class="unit">
+          <div class="value" id="seconds">00</div>
+          <div class="label">Seconds</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label for="ramadanDate" class="small">Ramadan start date</label>
+        <input id="ramadanDate" type="date" aria-label="Select Ramadan start date">
+        <button id="setBtn" class="btn btn-primary">Set</button>
+        <button id="resetBtn" class="btn btn-ghost">Reset</button>
+      </div>
+
+      <div class="notes">
+        Tip: select the official first day of Ramadan (based on moon sighting) for perfect accuracy. This tool auto-updates every second.
+      </div>
+    </div>
+
+    <aside class="right" aria-labelledby="summaryTitle">
+      <div id="summaryTitle" class="summary"><strong class="small">Overview</strong></div>
+
+      <div class="progress-wrap">
+        <div class="small">Year progress toward Ramadan</div>
+        <div class="progress" style="margin-top:10px"><div class="bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">Time now</div>
+        <div id="now" style="font-weight:700;margin-top:6px">--</div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">Remaining weeks breakdown</div>
+        <div id="weeksBreak" style="margin-top:6px;color:rgba(255,255,255,0.75)"></div>
+      </div>
+    </aside>
+
+    <footer>Made with ♥ </footer>
+  </main>
+
+  <script>
+    // Utilities
+    const $ = sel => document.querySelector(sel);
+    const monthsEl = $('#months'), weeksEl = $('#weeks'), daysEl = $('#days');
+    const hoursEl = $('#hours'), minsEl = $('#minutes'), secsEl = $('#seconds');
+    const dateInput = $('#ramadanDate');
+    const setBtn = $('#setBtn'), resetBtn = $('#resetBtn');
+    const nowEl = $('#now'), progressBar = $('#progressBar'), weeksBreak = $('#weeksBreak');
+
+    // default: set date input to 30 days from now to avoid empty state
+    const defaultDate = new Date(); defaultDate.setDate(defaultDate.getDate() + 30);
+    dateInput.value = defaultDate.toISOString().slice(0,10);
+
+    // persist in localStorage
+    const STORAGE_KEY = 'ramadan_start';
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved){ dateInput.value = saved; }
+
+    let target = new Date(dateInput.value + 'T00:00:00');
+
+    function setTargetFromInput(){
+      if(!dateInput.value) return false;
+      target = new Date(dateInput.value + 'T00:00:00');
+      localStorage.setItem(STORAGE_KEY, dateInput.value);
+      return true;
+    }
+
+    function resetTarget(){
+      localStorage.removeItem(STORAGE_KEY);
+      const d = new Date(); d.setDate(d.getDate()+30);
+      dateInput.value = d.toISOString().slice(0,10);
+      target = new Date(dateInput.value + 'T00:00:00');
+      return true;
+    }
+
+    setBtn.addEventListener('click', () => { setTargetFromInput(); });
+    resetBtn.addEventListener('click', () => { resetTarget(); });
+
+    function update(){
+      const now = new Date();
+      nowEl.textContent = now.toLocaleString();
+
+      // if target in the past show zeroes
+      let diff = target - now;
+      if(isNaN(diff)){
+        monthsEl.textContent = weeksEl.textContent = daysEl.textContent = '—';
+        hoursEl.textContent = minsEl.textContent = secsEl.textContent = '--';
+        weeksBreak.textContent = '';
+        progressBar.style.width = '0%';
+        progressBar.setAttribute('aria-valuenow', 0);
+        return;
+      }
+
+      if(diff <= 0){
+        monthsEl.textContent = '0'; weeksEl.textContent='0'; daysEl.textContent='0';
+        hoursEl.textContent = minsEl.textContent = secsEl.textContent = '00';
+        weeksBreak.textContent = 'Ramadan has started — may it bring blessings!';
+        progressBar.style.width = '100%';
+        progressBar.setAttribute('aria-valuenow', 100);
+        return;
+      }
+
+      // calculate months, weeks, days, hours, mins, secs remaining
+      // months = approximate full months difference using year/month components
+      const y1 = now.getFullYear(), m1 = now.getMonth();
+      const y2 = target.getFullYear(), m2 = target.getMonth();
+      let totalMonths = (y2 - y1) * 12 + (m2 - m1);
+      // adjust if day of month in target is less than current day -> partial month
+      if(target.getDate() < now.getDate()) totalMonths -= 1;
+      if(totalMonths < 0) totalMonths = 0;
+
+      // weeks/days/hours/mins/secs from raw milliseconds leftover after removing months
+      // compute a provisional date after subtracting months
+      const provisional = new Date(now.getTime());
+      provisional.setMonth(provisional.getMonth() + totalMonths);
+      // if provisional > target, step back by one month
+      if(provisional > target){ provisional.setMonth(provisional.getMonth() - 1); totalMonths = Math.max(0, totalMonths - 1); }
+
+      let remainder = target - provisional; // ms
+
+      const weeks = Math.floor(remainder / (7*24*60*60*1000));
+      remainder -= weeks * 7*24*60*60*1000;
+      const days = Math.floor(remainder / (24*60*60*1000)); remainder -= days*24*60*60*1000;
+      const hours = Math.floor(remainder / (60*60*1000)); remainder -= hours*60*60*1000;
+      const minutes = Math.floor(remainder / (60*1000)); remainder -= minutes*60*1000;
+      const seconds = Math.floor(remainder / 1000);
+
+      monthsEl.textContent = totalMonths;
+      weeksEl.textContent = weeks;
+      daysEl.textContent = days;
+      hoursEl.textContent = String(hours).padStart(2,'0');
+      minsEl.textContent = String(minutes).padStart(2,'0');
+      secsEl.textContent = String(seconds).padStart(2,'0');
+
+      // progress: percentage through the year from Jan 1 to target
+      const yearStart = new Date(target.getFullYear(),0,1);
+      const yearEnd = new Date(target.getFullYear()+1,0,1);
+      const totalYear = yearEnd - yearStart;
+      const passed = now - yearStart;
+      let percent = Math.max(0, Math.min(100, (passed/totalYear)*100));
+      progressBar.style.width = percent + '%';
+      progressBar.setAttribute('aria-valuenow', Math.round(percent));
+
+      weeksBreak.textContent = `${totalMonths} months, ${weeks} full weeks, and ${days} days remaining`;
+    }
+
+    // update loop
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
